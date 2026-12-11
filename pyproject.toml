@@ -1,0 +1,67 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langchain-eyalsec"
+version = "0.1.0"
+description = "LangChain and LangGraph integration for eyalsec-guard, by EyalSec: report or block a tool call that reaches a shell command, eval/exec, a pickle load or a host that is not allow-listed, so a prompt injection is stopped at the operation."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "EyalSec", email = "support@eyalsec.com" }]
+keywords = [
+    "langchain", "langgraph", "ai agent security", "prompt injection", "tool calling",
+    "agent middleware", "guardrails", "command injection", "code injection", "SSRF",
+    "deserialization", "audit hook", "PEP 578", "runtime security", "RASP",
+    "eyalsec", "eyalsec-guard", "es-python",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Security",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+dependencies = [
+    "langchain-core>=1.0,<2",
+    "eyalsec-guard>=0.2.1,<0.3",
+]
+
+[project.optional-dependencies]
+middleware = ["langchain>=1.0,<2"]
+test = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "langchain>=1.0,<2",
+    "langchain-tests>=1.0,<2",
+]
+
+[project.urls]
+Homepage = "https://github.com/EyalSec/langchain-eyalsec"
+Source = "https://github.com/EyalSec/langchain-eyalsec"
+Issues = "https://github.com/EyalSec/langchain-eyalsec/issues"
+"eyalsec-guard" = "https://github.com/EyalSec/eyalsec-guard"
+"Securing Python AI agents" = "https://eyalsec.com/docs/secure-python-ai-agents"
+"es-python" = "https://eyalsec.com"
+
+[tool.hatch.build.targets.wheel]
+packages = ["langchain_eyalsec"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["langchain_eyalsec", "tests", "examples", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

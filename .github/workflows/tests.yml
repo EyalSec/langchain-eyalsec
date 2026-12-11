@@ -1,0 +1,60 @@
+name: tests
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[test]"
+      - run: pytest -q
+      - name: Examples run with no API key
+        run: |
+          python examples/shell_tool_agent.py
+          python examples/python_repl_agent.py
+
+  core-only:
+    # the callback handler, guarded_tool and guard_tool need langchain-core only
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install . pytest pytest-asyncio
+      - run: python -c "import langchain_eyalsec, importlib.util as u; assert u.find_spec('langchain') is None"
+      - run: pytest -q tests/unit_tests --ignore=tests/unit_tests/test_standard.py
+
+  community-tools:
+    # ShellTool and PythonREPLTool under the guard
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[test]" langchain-community langchain-experimental
+      - run: pytest -q tests/integration_tests/test_community_tools.py -rs
+
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build twine
+      - run: python -m build
+      - run: twine check dist/*
